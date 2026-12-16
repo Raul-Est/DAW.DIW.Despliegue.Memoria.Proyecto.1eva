@@ -2,14 +2,14 @@
 
 **Proyecto de 1ª evaluación · Despliegue de Aplicaciones Web (2º DAW)**
 
-| | |
-|---|---|
-| **Alumno** | Raul Esteban (iniciales **REP**) |
-| **Usuario administrador** | `DAW26REP` (en las cuatro máquinas) |
-| **Subred** | `10.16.9.0/24` (día 16, mes 09) |
-| **Nombre del sitio** | `despliegueapp2daw-proyectorep.test` |
-| **Virtualización** | VMware Workstation sobre un anfitrión Windows 11 |
-| **Fecha de entrega** | 18/12/2026 |
+|                           |                                                  |
+| ------------------------- | ------------------------------------------------ |
+| **Alumno**                | Raul Esteban (iniciales **REP**)                 |
+| **Usuario administrador** | `DAW26REP` (en las cuatro máquinas)              |
+| **Subred**                | `10.16.9.0/24` (día 16, mes 09)                  |
+| **Nombre del sitio**      | `despliegueapp2daw-proyectorep.test`             |
+| **Virtualización**        | VMware Workstation sobre un anfitrión Windows 11 |
+| **Fecha de entrega**      | 18/12/2026                                       |
 
 ---
 
@@ -41,11 +41,11 @@ La memoria demuestra el reparto de carga (`X-Backend-Server`), la continuidad de
 
 ## 2. Personalización obligatoria
 
-| Requisito | Valor aplicado | Evidencia |
-|---|---|---|
-| Usuario administrador `DAW26<Iniciales>` | `DAW26REP` | Prompts `DAW26REP@vm1…`, `DAW26REP@vm2…` y `DAW26REP@vm4…`; `C:\Users\DAW26REP` en VM3 ([04](capturas/04_vm1_usuario_DAW26REP.png), [13](capturas/13_vm3_a_vm4_3306_permitido.png), [08](capturas/08_vm4_mariadb_version.png)) |
-| Subred `10.<DD>.<MM>.0/24` | `10.16.9.0/24` | VMnet1 configurada en VMware ([01](capturas/01_vmware_red_vmnet1_10.16.9.0.png)) |
-| Nombres propios (sin `ejemplo.com`) | `despliegueapp2daw-proyectorep.test`, CA `CA DespliegueApp2DAW proyectoREP` | [52](capturas/52_navegador_certificado_general.png) |
+| Requisito                                | Valor aplicado                                                              | Evidencia                                                                                                                                                                                                                      |
+| ---------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Usuario administrador `DAW26<Iniciales>` | `DAW26REP`                                                                  | Prompts `DAW26REP@vm1…`, `DAW26REP@vm2…` y `DAW26REP@vm4…`; `C:\Users\DAW26REP` en VM3 ([04](capturas/04_vm1_usuario_DAW26REP.png), [13](capturas/13_vm3_a_vm4_3306_permitido.png), [08](capturas/08_vm4_mariadb_version.png)) |
+| Subred `10.<DD>.<MM>.0/24`               | `10.16.9.0/24`                                                              | VMnet1 configurada en VMware ([01](capturas/01_vmware_red_vmnet1_10.16.9.0.png))                                                                                                                                               |
+| Nombres propios (sin `ejemplo.com`)      | `despliegueapp2daw-proyectorep.test`, CA `CA DespliegueApp2DAW proyectoREP` | [52](capturas/52_navegador_certificado_general.png)                                                                                                                                                                            |
 
 > El usuario se creó con `adduser --allow-bad-names DAW26REP` (Ubuntu no admite mayúsculas por defecto) y se añadió al grupo `sudo`. En Windows Server se creó como usuario local del grupo **Administradores**.
 
@@ -110,39 +110,39 @@ Versión en texto, por si el visor no muestra Mermaid:
 
 ### 3.2. Inventario de nodos
 
-| Nodo | Función | Sistema operativo y servicios | IP de laboratorio | Interfaz |
-|---|---|---|---|---|
-| Cliente | Navegador y pruebas | Windows 11, Edge, PowerShell 5.1 | `10.16.9.1/24` | VMware Network Adapter VMnet1 |
-| **VM1** | Balanceador / proxy inverso | Ubuntu, NGINX, OpenSSL 3.5.5 | `10.16.9.10/24` | `ens37` (Host-only); `ens33` NAT para actualizaciones |
-| **VM2** | Backend Linux | Ubuntu, Apache 2, PHP con `pdo_mysql` | `10.16.9.20/24` | `ens37` (Host-only); `ens33` NAT |
-| **VM3** | Backend Windows | Windows Server 2022 (build 20348), IIS + CGI, PHP NTS por FastCGI | `10.16.9.30/24` | `Ethernet1` (Host-only) |
-| **VM4** | Base de datos | Ubuntu, MariaDB 11.8.6 | `10.16.9.40/24` | Host-only |
+| Nodo    | Función                     | Sistema operativo y servicios                                     | IP de laboratorio | Interfaz                                              |
+| ------- | --------------------------- | ----------------------------------------------------------------- | ----------------- | ----------------------------------------------------- |
+| Cliente | Navegador y pruebas         | Windows 11, Edge, PowerShell 5.1                                  | `10.16.9.1/24`    | VMware Network Adapter VMnet1                         |
+| **VM1** | Balanceador / proxy inverso | Ubuntu, NGINX, OpenSSL 3.5.5                                      | `10.16.9.10/24`   | `ens37` (Host-only); `ens33` NAT para actualizaciones |
+| **VM2** | Backend Linux               | Ubuntu, Apache 2, PHP con `pdo_mysql`                             | `10.16.9.20/24`   | `ens37` (Host-only); `ens33` NAT                      |
+| **VM3** | Backend Windows             | Windows Server 2022 (build 20348), IIS + CGI, PHP NTS por FastCGI | `10.16.9.30/24`   | `Ethernet1` (Host-only)                               |
+| **VM4** | Base de datos               | Ubuntu, MariaDB 11.8.6                                            | `10.16.9.40/24`   | Host-only                                             |
 
 ### 3.3. Matriz de flujos permitidos y denegados
 
-| Origen | Destino | Puerto / protocolo | ¿Permitido? | Dónde se aplica |
-|---|---|---|---|---|
-| Cliente | VM1 | 80/TCP HTTP | ✅ Solo para redirigir con 301 a HTTPS | UFW VM1 + NGINX |
-| Cliente | VM1 | 443/TCP HTTPS | ✅ | UFW VM1 |
-| VM1 | VM2 | 80/TCP HTTP | ✅ | UFW VM2 (`from 10.16.9.10`) |
-| VM1 | VM3 | 80/TCP HTTP | ✅ | Windows Firewall VM3 (`RemoteAddress 10.16.9.10`) |
-| VM2 | VM4 | 3306/TCP MySQL | ✅ | UFW VM4 + usuario `crud_vm2@10.16.9.20` |
-| VM3 | VM4 | 3306/TCP MySQL | ✅ | UFW VM4 + usuario `crud_vm3@10.16.9.30` |
-| Cliente | VM2 / VM3 | 80/TCP | ❌ | Firewalls de VM2 y VM3 |
-| Cliente | VM4 | 3306/TCP | ❌ | UFW VM4 + `bind-address` |
-| VM1 | VM4 | 3306/TCP | ❌ | UFW VM4 (el balanceador nunca toca la base de datos) |
+| Origen  | Destino   | Puerto / protocolo | ¿Permitido?                            | Dónde se aplica                                      |
+| ------- | --------- | ------------------ | -------------------------------------- | ---------------------------------------------------- |
+| Cliente | VM1       | 80/TCP HTTP        | ✅ Solo para redirigir con 301 a HTTPS | UFW VM1 + NGINX                                      |
+| Cliente | VM1       | 443/TCP HTTPS      | ✅                                     | UFW VM1                                              |
+| VM1     | VM2       | 80/TCP HTTP        | ✅                                     | UFW VM2 (`from 10.16.9.10`)                          |
+| VM1     | VM3       | 80/TCP HTTP        | ✅                                     | Windows Firewall VM3 (`RemoteAddress 10.16.9.10`)    |
+| VM2     | VM4       | 3306/TCP MySQL     | ✅                                     | UFW VM4 + usuario `crud_vm2@10.16.9.20`              |
+| VM3     | VM4       | 3306/TCP MySQL     | ✅                                     | UFW VM4 + usuario `crud_vm3@10.16.9.30`              |
+| Cliente | VM2 / VM3 | 80/TCP             | ❌                                     | Firewalls de VM2 y VM3                               |
+| Cliente | VM4       | 3306/TCP           | ❌                                     | UFW VM4 + `bind-address`                             |
+| VM1     | VM4       | 3306/TCP           | ❌                                     | UFW VM4 (el balanceador nunca toca la base de datos) |
 
 La seguridad se aplica en **dos capas**: los firewalls de cada nodo filtran por IP de origen y, además, MariaDB solo acepta cada usuario desde la IP de su backend.
 
 ### 3.4. Dimensionamiento y justificación (CPU/RAM)
 
-| VM | vCPU | RAM | Disco | Justificación |
-|---|---:|---:|---:|---|
-| VM1 Balanceador | 1 | 1 GB | 15 GB | NGINX es orientado a eventos y consume muy poca memoria: en ejecución el servicio usaba **3 MB** ([31](capturas/31_vm1_nginx_activo.png)). La única tarea costosa es el *handshake* TLS, que con pocos clientes no satura un núcleo. |
-| VM2 Apache + PHP | 2 | 2 GB | 20 GB | Apache con `mod_php` crea un proceso por conexión. Con dos núcleos se atienden peticiones en paralelo mientras otra espera a MariaDB. |
-| VM3 IIS + PHP | 2 | 4 GB | 40 GB | Windows Server 2022 necesita como mínimo unos 2 GB solo para el sistema y la interfaz gráfica. IIS y los procesos `php-cgi.exe` de FastCGI necesitan margen adicional. |
-| VM4 MariaDB | 2 | 2 GB | 20 GB | MariaDB usaba unos 95 MB en reposo ([12](capturas/12_vm4_mariadb_escucha_10.16.9.40.png)). La RAM sobrante sirve como *buffer pool* de InnoDB, y el segundo núcleo atiende las consultas concurrentes de ambos backends. |
-| **Total** | **7** | **9 GB** | **95 GB** | Cabe en un anfitrión de 16 GB y deja memoria para Windows 11 y el navegador del cliente. |
+| VM               |  vCPU |      RAM |     Disco | Justificación                                                                                                                                                                                                                        |
+| ---------------- | ----: | -------: | --------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| VM1 Balanceador  |     1 |     1 GB |     15 GB | NGINX es orientado a eventos y consume muy poca memoria: en ejecución el servicio usaba **3 MB** ([31](capturas/31_vm1_nginx_activo.png)). La única tarea costosa es el _handshake_ TLS, que con pocos clientes no satura un núcleo. |
+| VM2 Apache + PHP |     2 |     2 GB |     20 GB | Apache con `mod_php` crea un proceso por conexión. Con dos núcleos se atienden peticiones en paralelo mientras otra espera a MariaDB.                                                                                                |
+| VM3 IIS + PHP    |     2 |     4 GB |     40 GB | Windows Server 2022 necesita como mínimo unos 2 GB solo para el sistema y la interfaz gráfica. IIS y los procesos `php-cgi.exe` de FastCGI necesitan margen adicional.                                                               |
+| VM4 MariaDB      |     2 |     2 GB |     20 GB | MariaDB usaba unos 95 MB en reposo ([12](capturas/12_vm4_mariadb_escucha_10.16.9.40.png)). La RAM sobrante sirve como _buffer pool_ de InnoDB, y el segundo núcleo atiende las consultas concurrentes de ambos backends.             |
+| **Total**        | **7** | **9 GB** | **95 GB** | Cabe en un anfitrión de 16 GB y deja memoria para Windows 11 y el navegador del cliente.                                                                                                                                             |
 
 > **Criterio general:** se dimensiona según el papel de cada nodo. El balanceador solo reenvía y es el más ligero. La máquina Windows es la que más memoria necesita por su sistema operativo. La base de datos recibe núcleos para atender a los dos backends. Los valores se pueden ampliar en caliente desde VMware si las pruebas lo exigieran.
 
@@ -172,8 +172,8 @@ Se siguió este orden: **red → VM4 (datos) → VM2 → VM3 → VM1 (entrada) �
 
 En cada Ubuntu se comprobaron las interfaces con `ip -br -4 addr`. Después se fijó la IP estática de la interfaz Host-only (`ens37`) con Netplan/NetworkManager, sin puerta de enlace, porque la red de laboratorio no la necesita.
 
-| Antes (DHCP) | Después (IP fija) |
-|---|---|
+| Antes (DHCP)                                                               | Después (IP fija)                                        |
+| -------------------------------------------------------------------------- | -------------------------------------------------------- |
 | ![VM1 con DAW26REP antes de IP fija](capturas/04_vm1_usuario_DAW26REP.png) | ![VM1 IP final 10.16.9.10](capturas/38_vm1_ip_final.png) |
 
 VM2 obtuvo inicialmente `10.16.9.130` por DHCP, antes de fijar `10.16.9.20`:
@@ -201,8 +201,8 @@ sudo mariadb -e "SELECT VERSION();"
 **Esquema y usuarios:** se creó la base de datos y la tabla `registros`, cargada con 20 registros iniciales (las presentaciones del curso). Cada backend tiene **un usuario propio**, ligado a su IP y con solo los permisos CRUD sobre la tabla:
 
 ```sql
-CREATE DATABASE DespliegueApp2DAW_proyectoREW CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE DespliegueApp2DAW_proyectoREW;
+CREATE DATABASE DespliegueApp2DAW_proyectoREP CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE DespliegueApp2DAW_proyectoREP;
 CREATE TABLE registros (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     contenido VARCHAR(200) NOT NULL,
@@ -211,8 +211,8 @@ CREATE TABLE registros (
 
 CREATE USER 'crud_vm2'@'10.16.9.20' IDENTIFIED BY '********';
 CREATE USER 'crud_vm3'@'10.16.9.30' IDENTIFIED BY '********';
-GRANT SELECT, INSERT, UPDATE, DELETE ON DespliegueApp2DAW_proyectoREW.registros TO 'crud_vm2'@'10.16.9.20';
-GRANT SELECT, INSERT, UPDATE, DELETE ON DespliegueApp2DAW_proyectoREW.registros TO 'crud_vm3'@'10.16.9.30';
+GRANT SELECT, INSERT, UPDATE, DELETE ON DespliegueApp2DAW_proyectoREP.registros TO 'crud_vm2'@'10.16.9.20';
+GRANT SELECT, INSERT, UPDATE, DELETE ON DespliegueApp2DAW_proyectoREP.registros TO 'crud_vm3'@'10.16.9.30';
 ```
 
 > Antes de crear los usuarios se comprobó que `general_log` estaba desactivado, para que las contraseñas no quedaran registradas. `root` no se usa nunca desde la aplicación.
@@ -241,9 +241,9 @@ sudo ufw enable
 
 **Verificación de acceso a la base de datos:**
 
-| VM3 → VM4 :3306 → `True` | VM1 → VM4 :3306 → código `124` (tiempo agotado) | Cliente → VM4 :3306 → `False` |
-|---|---|---|
-| ![](capturas/13_vm3_a_vm4_3306_permitido.png) | ![](capturas/14_vm1_a_vm4_3306_bloqueado.png) | ![](capturas/15_cliente_a_vm4_3306_bloqueado.png) |
+| VM3 → VM4 :3306 → `True`                      | VM1 → VM4 :3306 → código `124` (tiempo agotado) | Cliente → VM4 :3306 → `False`                     |
+| --------------------------------------------- | ----------------------------------------------- | ------------------------------------------------- |
+| ![](capturas/13_vm3_a_vm4_3306_permitido.png) | ![](capturas/14_vm1_a_vm4_3306_bloqueado.png)   | ![](capturas/15_cliente_a_vm4_3306_bloqueado.png) |
 
 ### 5.3. VM2 — Backend Linux (Apache + PHP)
 
@@ -278,8 +278,8 @@ php -m | grep -i pdo_mysql
 
 **Verificación:** en local responde `200`, desde VM1 responde `200` y desde el cliente la conexión TCP falla.
 
-| VM2 local → 200 | VM1 → VM2 → 200 | Cliente → VM2 :80 → `False` |
-|---|---|---|
+| VM2 local → 200                         | VM1 → VM2 → 200                         | Cliente → VM2 :80 → `False`                  |
+| --------------------------------------- | --------------------------------------- | -------------------------------------------- |
 | ![](capturas/18_vm2_http_200_local.png) | ![](capturas/19_vm1_a_vm2_http_200.png) | ![](capturas/20_cliente_a_vm2_bloqueado.png) |
 
 ### 5.4. VM3 — Backend Windows (IIS + PHP FastCGI)
@@ -293,12 +293,12 @@ php -m | grep -i pdo_mysql
    ![Instalación de IIS y CGI](capturas/24_vm3_instalacion_iis_cgi.png)
 
 2. **PHP para Windows (NTS)** se descomprimió en `C:\php`. A partir de `php.ini-production` se configuraron `extension_dir`, `extension=pdo_mysql`, `cgi.force_redirect=0` y `display_errors=Off`.
-3. **Sitio IIS `DespliegueApp2DAW_proyectoREP`:** ruta `C:\inetpub\despliegueapp2daw-proyectorep`, enlace `http 10.16.9.30:80` y un grupo de aplicaciones propio en modo *Sin código administrado*. Tiene una asignación de controlador `*.php` → `FastCgiModule` → `C:\php\php-cgi.exe` y el documento predeterminado `index.php`.
+3. **Sitio IIS `DespliegueApp2DAW_proyectoREP`:** ruta `C:\inetpub\despliegueapp2daw-proyectorep`, enlace `http 10.16.9.30:80` y un grupo de aplicaciones propio en modo _Sin código administrado_. Tiene una asignación de controlador `*.php` → `FastCgiModule` → `C:\php\php-cgi.exe` y el documento predeterminado `index.php`.
 
    ![Sitio IIS con CGI y asignaciones de controlador](capturas/27_vm3_sitio_iis.png)
 
 4. **Misma aplicación:** se copió el mismo `index.php` de VM2 y se comprobó con el hash SHA-256 (`sha256sum` en VM2 frente a `Get-FileHash` en VM3). Las credenciales van en `C:\ProgramData\DAW26\db.ini`, con el usuario `crud_vm3` y **la misma** clave CSRF que VM2. El acceso está limitado a Administradores, SYSTEM y `IIS AppPool\DespliegueApp2DAW_proyectoREP`.
-5. **Firewall de Windows:** el perfil público bloquea por defecto todas las conexiones entrantes ([22](capturas/22_vm3_firewall_perfil_publico.png)). Se **deshabilitaron** las reglas genéricas de IIS (*Servicios World Wide Web (entrada de tráfico HTTP/HTTPS)*), que permitían cualquier origen. En su lugar se creó una regla que solo acepta a VM1:
+5. **Firewall de Windows:** el perfil público bloquea por defecto todas las conexiones entrantes ([22](capturas/22_vm3_firewall_perfil_publico.png)). Se **deshabilitaron** las reglas genéricas de IIS (_Servicios World Wide Web (entrada de tráfico HTTP/HTTPS)_), que permitían cualquier origen. En su lugar se creó una regla que solo acepta a VM1:
 
    ```powershell
    New-NetFirewallRule -DisplayName "DespliegueApp2DAW HTTP desde VM1" -Direction Inbound -Action Allow `
@@ -312,32 +312,32 @@ php -m | grep -i pdo_mysql
 
 **Verificación:** VM3 llega a MariaDB ([13](capturas/13_vm3_a_vm4_3306_permitido.png)), VM1 obtiene `200` ([29](capturas/29_vm1_backends_200_antes_nginx.png)) y el cliente no puede conectar ni por la red de laboratorio ni por la NAT:
 
-| Cliente → VM3 :80 (Host-only) | Cliente → VM3 :80 (NAT) |
-|---|---|
+| Cliente → VM3 :80 (Host-only)                | Cliente → VM3 :80 (NAT)                          |
+| -------------------------------------------- | ------------------------------------------------ |
 | ![](capturas/25_cliente_a_vm3_bloqueado.png) | ![](capturas/26_cliente_a_vm3_nat_bloqueado.png) |
 
 ### 5.5. Aplicación CRUD (común a VM2 y VM3)
 
 Es una aplicación PHP de un único fichero (`index.php`) que gestiona la tabla `registros`:
 
-| Operación | Método HTTP | SQL |
-|---|---|---|
-| Leer (listado) | `GET /` → `200` | `SELECT id, contenido FROM registros ORDER BY id` |
-| Crear | `POST /` (`action=create`) → `303` → `GET /` | `INSERT INTO registros (contenido) VALUES (?)` |
-| Actualizar | `POST /` (`action=update`) → `303` → `GET /` | `UPDATE registros SET contenido = ? WHERE id = ?` |
-| Borrar | `POST /` (`action=delete`) → `303` → `GET /` | `DELETE FROM registros WHERE id = ?` |
+| Operación      | Método HTTP                                  | SQL                                               |
+| -------------- | -------------------------------------------- | ------------------------------------------------- |
+| Leer (listado) | `GET /` → `200`                              | `SELECT id, contenido FROM registros ORDER BY id` |
+| Crear          | `POST /` (`action=create`) → `303` → `GET /` | `INSERT INTO registros (contenido) VALUES (?)`    |
+| Actualizar     | `POST /` (`action=update`) → `303` → `GET /` | `UPDATE registros SET contenido = ? WHERE id = ?` |
+| Borrar         | `POST /` (`action=delete`) → `303` → `GET /` | `DELETE FROM registros WHERE id = ?`              |
 
 **Decisiones de diseño:**
 
 - **Patrón POST/Redirect/GET (303):** tras cada escritura el navegador hace un GET nuevo. Por eso cada operación genera **dos peticiones**, y el balanceador puede enviarlas a backends distintos (ver el apartado 6.3).
-- **Sin estado en el servidor:** el token CSRF no se guarda en una sesión PHP local, sino que se firma con HMAC-SHA256 y una clave **compartida** por VM2 y VM3. Así cualquier backend puede validar un formulario generado por el otro, y **no hace falta persistencia de sesión (*sticky sessions*)**. Esto es clave para que el balanceo y la tolerancia a fallos funcionen con escrituras.
+- **Sin estado en el servidor:** el token CSRF no se guarda en una sesión PHP local, sino que se firma con HMAC-SHA256 y una clave **compartida** por VM2 y VM3. Así cualquier backend puede validar un formulario generado por el otro, y **no hace falta persistencia de sesión (_sticky sessions_)**. Esto es clave para que el balanceo y la tolerancia a fallos funcionen con escrituras.
 - **Consultas preparadas** con PDO (`ATTR_EMULATE_PREPARES=false`), salida escapada con `htmlspecialchars`, `display_errors` desactivado y la cookie con `Secure`, `HttpOnly` y `SameSite=Lax`.
 - **El mismo código en los dos sistemas operativos:** la ruta de las credenciales se elige con `PHP_OS_FAMILY` (`/etc/daw26/db.ini` en Linux y `C:\ProgramData\DAW26\db.ini` en Windows).
 
 ```php
 $configPath = PHP_OS_FAMILY === 'Windows' ? 'C:\\ProgramData\\DAW26\\db.ini' : '/etc/daw26/db.ini';
 $config = parse_ini_file($configPath, false, INI_SCANNER_RAW);
-$db = new PDO('mysql:host=10.16.9.40;port=3306;dbname=DespliegueApp2DAW_proyectoREW;charset=utf8mb4',
+$db = new PDO('mysql:host=10.16.9.40;port=3306;dbname=DespliegueApp2DAW_proyectoREP;charset=utf8mb4',
               $config['db_user'], $config['db_password'],
               [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]);
 // ... validación CSRF (HMAC con csrf_key compartida) ...
@@ -396,16 +396,16 @@ sudo openssl verify -CAfile /root/ca-proyectoREP/ca.crt \
   -verify_hostname despliegueapp2daw-proyectorep.test /etc/nginx/proyectoREP-tls/servidor.crt
 ```
 
-La clave de la CA se protege con una *passphrase* que OpenSSL pide de forma interactiva. Si no se introduce, OpenSSL no escribe el fichero (`Error writing key(s)`), lo que garantiza que nunca queda una clave de CA sin cifrar. La clave se generó introduciendo y verificando la *passphrase* (`Enter PEM pass phrase` / `Verifying - Enter PEM pass phrase`):
+La clave de la CA se protege con una _passphrase_ que OpenSSL pide de forma interactiva. Si no se introduce, OpenSSL no escribe el fichero (`Error writing key(s)`), lo que garantiza que nunca queda una clave de CA sin cifrar. La clave se generó introduciendo y verificando la _passphrase_ (`Enter PEM pass phrase` / `Verifying - Enter PEM pass phrase`):
 
-| OpenSSL exige la passphrase para escribir la clave | Clave de la CA generada y cifrada |
-|---|---|
-| ![](capturas/32_vm1_ca_error_passphrase.png) | ![](capturas/33_vm1_ca_clave_generada.png) |
+| OpenSSL exige la passphrase para escribir la clave | Clave de la CA generada y cifrada          |
+| -------------------------------------------------- | ------------------------------------------ |
+| ![](capturas/32_vm1_ca_error_passphrase.png)       | ![](capturas/33_vm1_ca_clave_generada.png) |
 
 ![Certificado raíz de la CA](capturas/34_vm1_ca_certificado_raiz.png)
 
-| Clave del servidor | Extensiones (SAN) |
-|---|---|
+| Clave del servidor                      | Extensiones (SAN)                        |
+| --------------------------------------- | ---------------------------------------- |
 | ![](capturas/35_vm1_clave_servidor.png) | ![](capturas/36_vm1_extensiones_san.png) |
 
 ![openssl verify: OK](capturas/37_vm1_verify_ok.png)
@@ -474,11 +474,11 @@ sudo ss -ltnp | grep nginx
 
 ![nginx -t OK](capturas/39_vm1_nginx_t_ok.png)
 
-Con el sitio `default` de Ubuntu activo, NGINX escucha el puerto 80 en todas las interfaces (`0.0.0.0:80` y `[::]:80`). Para que el balanceador solo atienda en la IP de laboratorio, se desactivó ese sitio y se reinició el servicio. Un *restart* es necesario porque un *reload* conserva los sockets ya abiertos.
+Con el sitio `default` de Ubuntu activo, NGINX escucha el puerto 80 en todas las interfaces (`0.0.0.0:80` y `[::]:80`). Para que el balanceador solo atienda en la IP de laboratorio, se desactivó ese sitio y se reinició el servicio. Un _restart_ es necesario porque un _reload_ conserva los sockets ya abiertos.
 
-| Escucha con el sitio `default` activo | Escucha final: solo `10.16.9.10:80` y `10.16.9.10:443` |
-|---|---|
-| ![](capturas/40_vm1_escucha_incorrecta.png) | ![](capturas/41_vm1_escucha_corregida.png) |
+| Escucha con el sitio `default` activo       | Escucha final: solo `10.16.9.10:80` y `10.16.9.10:443` |
+| ------------------------------------------- | ------------------------------------------------------ |
+| ![](capturas/40_vm1_escucha_incorrecta.png) | ![](capturas/41_vm1_escucha_corregida.png)             |
 
 #### 5.6.3. Firewall de VM1
 
@@ -497,8 +497,8 @@ sudo ufw enable
 1. Se copió `ca.crt` al anfitrión y se comprobó que su huella SHA-256 coincidía con la que muestra `openssl x509 -fingerprint -sha256` en VM1.
 2. Se importó en **certmgr.msc → Entidades de certificación raíz de confianza** del usuario actual.
 
-   | Asistente de importación | Aviso de Windows con la CA propia |
-   |---|---|
+   | Asistente de importación                 | Aviso de Windows con la CA propia            |
+   | ---------------------------------------- | -------------------------------------------- |
    | ![](capturas/49_cliente_importar_ca.png) | ![](capturas/50_cliente_aviso_huella_ca.png) |
 
 3. **Resolución de nombres** mediante el fichero `hosts` (lo permite el enunciado):
@@ -515,14 +515,14 @@ sudo ufw enable
 
 ### 6.1. HTTPS, redirección y ocultación de versiones
 
-| Prueba | Comando o herramienta | Resultado | Evidencia |
-|---|---|---|---|
-| HTTP redirige a HTTPS | `curl -I -H 'Host: despliegueapp2daw-proyectorep.test' http://10.16.9.10/` | `301 Moved Permanently` → `Location: https://despliegueapp2daw-proyectorep.test/` | [43](capturas/43_vm1_redireccion_301.png) |
-| HTTPS válido con la CA propia (sin `-k`) | `curl --cacert ca.crt --resolve …:443:10.16.9.10 https://…/` | `HTTP 200` | [44](capturas/44_vm1_https_200_ca_propia.png) |
-| Navegador | Edge → candado | *Certificado válido y de confianza emitido por CA DespliegueApp2DAW proyectoREP*, **TLS 1.3**, AES_128_GCM | [54](capturas/54_navegador_https_valido_tls13.png) |
-| Cadena de confianza | Visor de certificados | `CA DespliegueApp2DAW proyectoREP` → `despliegueapp2daw-proyectorep.test`, válido del 04/12/2026 al 04/12/2027 | [52](capturas/52_navegador_certificado_general.png), [53](capturas/53_navegador_jerarquia_ca.png) |
-| Ocultación de versión | Cabeceras de respuesta | `Server: nginx` (sin versión) y sin `X-Powered-By` | [43](capturas/43_vm1_redireccion_301.png), [58](capturas/58_crud_get_200_vm3.png) |
-| Puerto 443 accesible desde el cliente | `Test-NetConnection 10.16.9.10 -Port 443` | `TcpTestSucceeded : True` | [48](capturas/48_cliente_a_vm1_443_permitido.png) |
+| Prueba                                   | Comando o herramienta                                                      | Resultado                                                                                                      | Evidencia                                                                                         |
+| ---------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| HTTP redirige a HTTPS                    | `curl -I -H 'Host: despliegueapp2daw-proyectorep.test' http://10.16.9.10/` | `301 Moved Permanently` → `Location: https://despliegueapp2daw-proyectorep.test/`                              | [43](capturas/43_vm1_redireccion_301.png)                                                         |
+| HTTPS válido con la CA propia (sin `-k`) | `curl --cacert ca.crt --resolve …:443:10.16.9.10 https://…/`               | `HTTP 200`                                                                                                     | [44](capturas/44_vm1_https_200_ca_propia.png)                                                     |
+| Navegador                                | Edge → candado                                                             | _Certificado válido y de confianza emitido por CA DespliegueApp2DAW proyectoREP_, **TLS 1.3**, AES_128_GCM     | [54](capturas/54_navegador_https_valido_tls13.png)                                                |
+| Cadena de confianza                      | Visor de certificados                                                      | `CA DespliegueApp2DAW proyectoREP` → `despliegueapp2daw-proyectorep.test`, válido del 04/12/2026 al 04/12/2027 | [52](capturas/52_navegador_certificado_general.png), [53](capturas/53_navegador_jerarquia_ca.png) |
+| Ocultación de versión                    | Cabeceras de respuesta                                                     | `Server: nginx` (sin versión) y sin `X-Powered-By`                                                             | [43](capturas/43_vm1_redireccion_301.png), [58](capturas/58_crud_get_200_vm3.png)                 |
+| Puerto 443 accesible desde el cliente    | `Test-NetConnection 10.16.9.10 -Port 443`                                  | `TcpTestSucceeded : True`                                                                                      | [48](capturas/48_cliente_a_vm1_443_permitido.png)                                                 |
 
 ![Redirección 301 y Server sin versión](capturas/43_vm1_redireccion_301.png)
 ![Certificado emitido por la CA propia](capturas/52_navegador_certificado_general.png)
@@ -542,20 +542,20 @@ done
 
 ![Seis peticiones alternando entre VM2 y VM3](capturas/45_vm1_balanceo_x_backend_server.png)
 
-| Petición | Código | `X-Backend-Server` | Nodo |
-|---:|---|---|---|
-| 1 | 200 | `10.16.9.20:80` | VM2 (Linux) |
-| 2 | 200 | `10.16.9.30:80` | VM3 (Windows) |
-| 3 | 200 | `10.16.9.20:80` | VM2 |
-| 4 | 200 | `10.16.9.30:80` | VM3 |
-| 5 | 200 | `10.16.9.20:80` | VM2 |
-| 6 | 200 | `10.16.9.30:80` | VM3 |
+| Petición | Código | `X-Backend-Server` | Nodo          |
+| -------: | ------ | ------------------ | ------------- |
+|        1 | 200    | `10.16.9.20:80`    | VM2 (Linux)   |
+|        2 | 200    | `10.16.9.30:80`    | VM3 (Windows) |
+|        3 | 200    | `10.16.9.20:80`    | VM2           |
+|        4 | 200    | `10.16.9.30:80`    | VM3           |
+|        5 | 200    | `10.16.9.20:80`    | VM2           |
+|        6 | 200    | `10.16.9.30:80`    | VM3           |
 
-| Backend | Respuestas correctas | Proporción |
-|---|---:|---:|
-| VM2 `10.16.9.20:80` | 3 | **50 %** |
-| VM3 `10.16.9.30:80` | 3 | **50 %** |
-| **Total** | 6 | 100 % |
+| Backend             | Respuestas correctas | Proporción |
+| ------------------- | -------------------: | ---------: |
+| VM2 `10.16.9.20:80` |                    3 |   **50 %** |
+| VM3 `10.16.9.30:80` |                    3 |   **50 %** |
+| **Total**           |                    6 |      100 % |
 
 **Interpretación:** las peticiones son secuenciales, así que cuando llega una nueva ningún backend tiene conexiones activas. `least_conn` empata y alterna, lo que da un 50/50. No es round robin configurado: es el resultado de `least_conn` sin carga concurrente.
 
@@ -574,20 +574,20 @@ Prueba equivalente desde el **cliente** (20 peticiones):
 
 Se usó el navegador del cliente con **F12 → Red → Conservar registro**, anotando el código y el `X-Backend-Server` de **cada** petición. En las escrituras se distinguen el POST (303) y el GET posterior (200).
 
-| # | Operación | Petición | Código | `X-Backend-Server` | Nodo | Evidencia |
-|---|---|---|---|---|---|---|
-| 1 | **Crear** el registro 21 «Prueba balanceador REP» | `POST /` (create) | **303** | `10.16.9.20:80` | **VM2** | [57](capturas/57_crud_post_303_vm2.png) |
-| 2 | **Leer** el listado tras la redirección | `GET /` | **200** | `10.16.9.30:80` | **VM3** | [58](capturas/58_crud_get_200_vm3.png) |
-| 3 | Comprobación de datos compartidos | El registro 21, **creado por VM2**, aparece en el listado **servido por VM3** | — | — | VM2 → VM4 ← VM3 | [56](capturas/56_crud_listado_registro_21.png) |
-| 4 | Segunda escritura: el registro 22 aparece con el texto «Prueba balanceador REP modificada» | `POST /` → `GET /` | 303 → 200 | — | — | [59](capturas/59_crud_segunda_escritura_registro_22.png) |
-| 5 | Lectura posterior | `GET /` | 200 | `10.16.9.30:80` | VM3 | [60](capturas/60_crud_get_posterior_vm3.png) |
-| 6 | **Actualizar** un registro | `POST /` (update) → `GET /` | 303 → 200 | Indicado en cada respuesta | VM2 / VM3 según `least_conn` | — |
-| 7 | **Borrar** el registro de prueba | `POST /` (delete) → `GET /` | 303 → 200 | Indicado en cada respuesta | VM2 / VM3 según `least_conn` | — |
+| #   | Operación                                                                                  | Petición                                                                      | Código    | `X-Backend-Server`         | Nodo                         | Evidencia                                                |
+| --- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | --------- | -------------------------- | ---------------------------- | -------------------------------------------------------- |
+| 1   | **Crear** el registro 21 «Prueba balanceador REP»                                          | `POST /` (create)                                                             | **303**   | `10.16.9.20:80`            | **VM2**                      | [57](capturas/57_crud_post_303_vm2.png)                  |
+| 2   | **Leer** el listado tras la redirección                                                    | `GET /`                                                                       | **200**   | `10.16.9.30:80`            | **VM3**                      | [58](capturas/58_crud_get_200_vm3.png)                   |
+| 3   | Comprobación de datos compartidos                                                          | El registro 21, **creado por VM2**, aparece en el listado **servido por VM3** | —         | —                          | VM2 → VM4 ← VM3              | [56](capturas/56_crud_listado_registro_21.png)           |
+| 4   | Segunda escritura: el registro 22 aparece con el texto «Prueba balanceador REP modificada» | `POST /` → `GET /`                                                            | 303 → 200 | —                          | —                            | [59](capturas/59_crud_segunda_escritura_registro_22.png) |
+| 5   | Lectura posterior                                                                          | `GET /`                                                                       | 200       | `10.16.9.30:80`            | VM3                          | [60](capturas/60_crud_get_posterior_vm3.png)             |
+| 6   | **Actualizar** un registro                                                                 | `POST /` (update) → `GET /`                                                   | 303 → 200 | Indicado en cada respuesta | VM2 / VM3 según `least_conn` | —                                                        |
+| 7   | **Borrar** el registro de prueba                                                           | `POST /` (delete) → `GET /`                                                   | 303 → 200 | Indicado en cada respuesta | VM2 / VM3 según `least_conn` | —                                                        |
 
 ![Petición POST 303 seguida del GET 200](capturas/55_crud_crear_peticiones_303_200.png)
 
-| POST 303 atendido por **VM2** | GET 200 atendido por **VM3** |
-|---|---|
+| POST 303 atendido por **VM2**          | GET 200 atendido por **VM3**          |
+| -------------------------------------- | ------------------------------------- |
 | ![](capturas/57_crud_post_303_vm2.png) | ![](capturas/58_crud_get_200_vm3.png) |
 
 ![Registro 21 creado mediante VM2 y listado por VM3](capturas/56_crud_listado_registro_21.png)
@@ -609,7 +609,7 @@ Se usó el navegador del cliente con **F12 → Red → Conservar registro**, ano
    } | Tee-Object caida_vm2.txt
    ```
 
-2. Editar un registro en la web y, **mientras se pulsa «Guardar cambios»**, apagar VM2 desde VMware (*VM → Energía → Apagar invitado*).
+2. Editar un registro en la web y, **mientras se pulsa «Guardar cambios»**, apagar VM2 desde VMware (_VM → Energía → Apagar invitado_).
 3. Comprobar que el monitor sigue mostrando `HTTP/1.1 200 OK` y que todas las respuestas pasan a `X-Backend-Server: 10.16.9.30:80`.
 4. Recargar la web: el registro modificado sigue visible y se puede seguir creando, editando y borrando a través de VM3.
 5. Arrancar VM2 y comprobar que vuelve a aparecer `10.16.9.20:80` en el monitor (NGINX lo reintegra tras el `fail_timeout` de 5 s).
@@ -623,18 +623,17 @@ Se usó el navegador del cliente con **F12 → Red → Conservar registro**, ano
 - Para las peticiones **GET (idempotentes)**, NGINX reintenta automáticamente en el otro backend (`proxy_next_upstream error timeout`, el valor por defecto), así que el usuario no ve el error.
 - Para un **POST** que ya se había enviado a VM2 justo cuando caía, NGINX **no lo reintenta** por defecto, porque reenviar una escritura podría duplicarla. En ese caso la operación puede haberse completado o no: se comprueba el estado del registro antes de repetirla. Los datos no se pierden porque residen en VM4, no en el backend caído.
 
-
 ### 6.5. Pruebas de seguridad (no se puede saltar el balanceador)
 
-| Origen → destino | Comando | Resultado | Evidencia |
-|---|---|---|---|
-| Cliente → VM2 :80 | `Test-NetConnection 10.16.9.20 -Port 80` | `TcpTestSucceeded : False` (el ping responde: la máquina está viva pero el puerto está filtrado) | [61](capturas/61_cliente_a_vm2_bloqueado_final.png) |
-| Cliente → VM3 :80 | `Test-NetConnection 10.16.9.30 -Port 80` | `TcpTestSucceeded : False` | [62](capturas/62_cliente_backends_y_bd_bloqueados.png) |
-| Cliente → VM4 :3306 | `Test-NetConnection 10.16.9.40 -Port 3306` | `TcpTestSucceeded : False` | [62](capturas/62_cliente_backends_y_bd_bloqueados.png) |
-| VM1 → VM4 :3306 | `timeout 5 bash -c 'exec 3<>/dev/tcp/10.16.9.40/3306'; echo $?` | `124` (tiempo agotado: UFW descarta el paquete) | [14](capturas/14_vm1_a_vm4_3306_bloqueado.png) |
-| Cliente → VM1 :443 | `Test-NetConnection 10.16.9.10 -Port 443` | `True` (único acceso permitido) | [48](capturas/48_cliente_a_vm1_443_permitido.png) |
-| **Control positivo** VM1 → VM2/VM3 :80 | `curl -w '%{http_code}' http://10.16.9.20/` y `…30/` | `200` / `200` | [42](capturas/42_vm1_backends_200.png) |
-| **Control positivo** VM3 → VM4 :3306 | `Test-NetConnection 10.16.9.40 -Port 3306` | `True` | [13](capturas/13_vm3_a_vm4_3306_permitido.png) |
+| Origen → destino                       | Comando                                                         | Resultado                                                                                        | Evidencia                                              |
+| -------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| Cliente → VM2 :80                      | `Test-NetConnection 10.16.9.20 -Port 80`                        | `TcpTestSucceeded : False` (el ping responde: la máquina está viva pero el puerto está filtrado) | [61](capturas/61_cliente_a_vm2_bloqueado_final.png)    |
+| Cliente → VM3 :80                      | `Test-NetConnection 10.16.9.30 -Port 80`                        | `TcpTestSucceeded : False`                                                                       | [62](capturas/62_cliente_backends_y_bd_bloqueados.png) |
+| Cliente → VM4 :3306                    | `Test-NetConnection 10.16.9.40 -Port 3306`                      | `TcpTestSucceeded : False`                                                                       | [62](capturas/62_cliente_backends_y_bd_bloqueados.png) |
+| VM1 → VM4 :3306                        | `timeout 5 bash -c 'exec 3<>/dev/tcp/10.16.9.40/3306'; echo $?` | `124` (tiempo agotado: UFW descarta el paquete)                                                  | [14](capturas/14_vm1_a_vm4_3306_bloqueado.png)         |
+| Cliente → VM1 :443                     | `Test-NetConnection 10.16.9.10 -Port 443`                       | `True` (único acceso permitido)                                                                  | [48](capturas/48_cliente_a_vm1_443_permitido.png)      |
+| **Control positivo** VM1 → VM2/VM3 :80 | `curl -w '%{http_code}' http://10.16.9.20/` y `…30/`            | `200` / `200`                                                                                    | [42](capturas/42_vm1_backends_200.png)                 |
+| **Control positivo** VM3 → VM4 :3306   | `Test-NetConnection 10.16.9.40 -Port 3306`                      | `True`                                                                                           | [13](capturas/13_vm3_a_vm4_3306_permitido.png)         |
 
 ![Cliente bloqueado contra VM2, VM3 y VM4](capturas/62_cliente_backends_y_bd_bloqueados.png)
 ![Control positivo: VM1 sí alcanza ambos backends](capturas/42_vm1_backends_200.png)
@@ -783,5 +782,3 @@ New-NetFirewallRule -DisplayName "DespliegueApp2DAW HTTP desde VM1" -Direction I
 ```
 
 ---
-
-*Fuentes del proyecto: enunciado y guías de configuración de `C:\REPOS\Pro.Despliegue.Aplicaciones` (vm1.md–vm4.md, Guia_Proyecto.md, Memoria_Despliegue_Detallada.md), notas de montaje y capturas de las sesiones del 28/11/2026 y el 04/12/2026.*
