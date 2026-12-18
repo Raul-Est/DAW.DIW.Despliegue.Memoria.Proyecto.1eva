@@ -11,3 +11,5 @@ Documentación de mi infraestructura web de alta disponibilidad en 4 máquinas v
 
 - 📄 **Memoria completa:** [Memoria_Tecnica_Despliegue_REP.md](Memoria_Tecnica_Despliegue_REP.md)
 - 🖼️ **Capturas del despliegue:** [capturas/](capturas)
+
+Pass de tod@s user y maquinas: Admin1234
